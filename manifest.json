@@ -1,0 +1,24 @@
+{
+  "name": "Ubicación Consciente PWA",
+  "short_name": "GeoPWA",
+  "description": "Adjunta tu ubicación a un reporte con consentimiento previo y plan B manual.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1a1f",
+  "theme_color": "#0c1a1f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

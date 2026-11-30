@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Ubicación consciente</title>
+    <meta
+      name="description"
+      content="Adjunta tu ubicación a un reporte con consentimiento previo y plan B manual."
+    />
+    <meta name="theme-color" content="#0c1a1f" />
+
+    <!-- Rutas RELATIVAS: GitHub Pages sirve el sitio en /pwa-geo-modular/ -->
+    <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="./icons/icon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="./icons/icon-192.png"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body>
+    <header class="barra">
+      <h1 class="titulo">Reporte con ubicación</h1>
+      <button
+        id="btn-instalar"
+        class="btn btn-contorno"
+        type="button"
+        hidden
+      >
+        Instalar app
+      </button>
+    </header>
+
+    <main class="contenido">
+      <section class="tarjeta" aria-labelledby="t-reporte">
+        <h2 id="t-reporte" class="tarjeta-titulo">
+          Reporte técnico
+        </h2>
+        <label class="campo" for="descripcion"
+          >Descripción de la incidencia</label
+        >
+        <textarea
+          id="descripcion"
+          rows="3"
+          placeholder="Ej. Fuga de agua en el cuarto de bombas"
+        ></textarea>
+
+        <div class="fila">
+          <button
+            id="btn-adjuntar"
+            class="btn btn-primario"
+            type="button"
+          >
+            Adjuntar mi ubicación
+          </button>
+          <button
+            id="btn-cercanas"
+            class="btn btn-contorno"
+            type="button"
+          >
+            Sucursales cercanas
+          </button>
+        </div>
+      </section>
+
+      <p
+        id="estado-geo"
+        class="estado"
+        role="status"
+        aria-live="polite"
+      >
+        Aún no se ha compartido ninguna ubicación.
+      </p>
+
+      <!-- Pre-permiso: aparece ANTES del diálogo nativo del navegador -->
+      <section
+        id="aviso-permiso"
+        class="aviso"
+        aria-labelledby="t-aviso"
+        hidden
+      >
+        <h2 id="t-aviso" class="tarjeta-titulo">
+          Antes de pedirte la ubicación
+        </h2>
+        <p class="texto-suave">
+          Necesitamos tu ubicación aproximada para adjuntar
+          las coordenadas al reporte técnico y calcular la
+          sucursal más cercana. La lectura se hace una sola
+          vez, solo cuando tú la pides.
+        </p>
+        <div class="fila">
+          <button
+            id="btn-cancelar-permiso"
+            class="btn btn-contorno"
+            type="button"
+          >
+            Ahora no
+          </button>
+          <button
+            id="btn-confirmar-permiso"
+            class="btn btn-primario"
+            type="button"
+          >
+            Compartir mi ubicación
+          </button>
+        </div>
+      </section>
+
+      <!-- Permiso bloqueado: el código no puede reabrir el diálogo, hay que guiar al usuario -->
+      <section
+        id="aviso-denegado"
+        class="aviso aviso-alerta"
+        aria-labelledby="t-denegado"
+        hidden
+      >
+        <h2 id="t-denegado" class="tarjeta-titulo">
+          La ubicación está bloqueada
+        </h2>
+        <p class="texto-suave">
+          El navegador guardó tu decisión y esta página no
+          puede volver a preguntar. Puedes elegir tu zona
+          abajo o reactivar el permiso:
+        </p>
+        <ul class="pasos">
+          <li>
+            <strong>Android (Chrome):</strong> toca el
+            candado junto a la dirección → Permisos →
+            Ubicación → Permitir.
+          </li>
+          <li>
+            <strong>iPhone (Safari):</strong> Ajustes →
+            Privacidad y seguridad → Localización → Safari.
+          </li>
+          <li>
+            <strong>App instalada en iPhone:</strong> tiene
+            permisos separados de Safari; revísalos por
+            aparte.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Plan B obligatorio: la app nunca queda bloqueada -->
+      <section
+        id="plan-b"
+        class="tarjeta"
+        aria-labelledby="t-planb"
+        hidden
+      >
+        <h2 id="t-planb" class="tarjeta-titulo">
+          Elige tu zona manualmente
+        </h2>
+        <label class="campo" for="zona-manual"
+          >Ciudad o zona</label
+        >
+        <select id="zona-manual">
+          <option value="">Selecciona una zona…</option>
+          <option>Ciudad de México</option>
+          <option>Guadalajara</option>
+          <option>Monterrey</option>
+          <option>Puebla</option>
+          <option>Querétaro</option>
+          <option>Otra</option>
+        </select>
+        <button
+          id="btn-usar-zona"
+          class="btn btn-primario btn-ancho"
+          type="button"
+        >
+          Usar esta zona
+        </button>
+      </section>
+
+      <!-- Resultado con indicador de calidad de señal -->
+      <section
+        id="resultado"
+        class="tarjeta"
+        aria-labelledby="t-resultado"
+        hidden
+      >
+        <h2 id="t-resultado" class="tarjeta-titulo">
+          Ubicación adjuntada
+        </h2>
+        <div class="resultado-grid">
+          <div class="marcador" aria-hidden="true">
+            <span id="anillo" class="anillo"></span>
+            <span class="punto"></span>
+          </div>
+          <div>
+            <p id="insignia" class="insignia"></p>
+            <dl class="datos">
+              <dt>Latitud</dt>
+              <dd id="dato-lat">—</dd>
+              <dt>Longitud</dt>
+              <dd id="dato-lon">—</dd>
+              <dt>Precisión</dt>
+              <dd id="dato-precision">—</dd>
+              <dt>Lectura</dt>
+              <dd id="dato-hora">—</dd>
+            </dl>
+          </div>
+        </div>
+        <details class="paquete">
+          <summary>Ver paquete listo para enviar</summary>
+          <pre id="paquete-json"></pre>
+        </details>
+      </section>
+
+      <section
+        id="sucursales"
+        class="tarjeta"
+        aria-labelledby="t-suc"
+        hidden
+      >
+        <h2 id="t-suc" class="tarjeta-titulo">
+          Sucursales más cercanas
+        </h2>
+        <ol id="lista-sucursales" class="lista"></ol>
+        <p class="texto-suave nota">
+          Datos de ejemplo para la práctica.
+        </p>
+      </section>
+
+      <p id="ayuda-ios" class="texto-suave" hidden>
+        En iPhone: toca Compartir y luego “Agregar a
+        pantalla de inicio” para instalar la app.
+      </p>
+    </main>
+
+    <!-- Orden obligatorio: el helper se carga antes que app.js -->
+    <script src="./geo-helper.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

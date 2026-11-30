@@ -1,0 +1,210 @@
+/* ---------- Tokens ----------
+   El color codifica significado: menta = señal precisa, ámbar = aproximada. */
+:root {
+  --tinta: #0c1a1f;
+  --panel: #13262c;
+  --linea: #24424a;
+  --texto: #e6f2f0;
+  --texto-suave: #8fb1ad;
+  --menta: #5eead4;
+  --ambar: #f5b83d;
+  --rojo: #ff8a80;
+  --radio: 10px;
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--tinta);
+  color: var(--texto);
+  font-family: var(--fuente);
+  line-height: 1.5;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Estructura ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--linea);
+}
+.titulo { margin: 0; font-size: 1.125rem; font-weight: 650; }
+
+.contenido {
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tarjeta, .aviso {
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+.aviso { border-color: var(--menta); animation: aparece 160ms ease-out; }
+.aviso-alerta { border-color: var(--ambar); }
+
+.tarjeta-titulo { margin: 0 0 0.75rem; font-size: 1.0625rem; font-weight: 650; }
+.texto-suave { margin: 0 0 0.75rem; color: var(--texto-suave); max-width: 60ch; }
+.nota { margin: 0.75rem 0 0; font-size: 0.875rem; }
+
+@keyframes aparece {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Formulario ---------- */
+.campo { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; color: var(--texto-suave); }
+
+textarea, select {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  font: inherit;               /* 16px+ evita el zoom automático en iOS */
+  color: var(--texto);
+  background: var(--tinta);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+textarea { resize: vertical; min-height: 5rem; }
+
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+/* ---------- Botones ---------- */
+.btn {
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radio);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 80ms ease, background-color 120ms ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: progress; }
+.btn-ancho { width: 100%; }
+.btn-primario { background: var(--menta); color: #04201b; }
+.btn-primario:hover:not(:disabled) { background: #8af1e0; }
+.btn-contorno { background: transparent; color: var(--texto); border-color: var(--linea); }
+.btn-contorno:hover:not(:disabled) { background: var(--panel); }
+.barra .btn { min-height: 2.5rem; padding: 0.375rem 0.875rem; font-size: 0.9375rem; }
+
+.btn:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--menta);
+  outline-offset: 2px;
+}
+
+/* ---------- Estado ---------- */
+.estado {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  border-left: 3px solid var(--linea);
+  border-radius: 0 var(--radio) var(--radio) 0;
+}
+.estado.ok       { border-left-color: var(--menta); }
+.estado.error    { border-left-color: var(--rojo); color: var(--rojo); }
+.estado.cargando { border-left-color: var(--ambar); }
+
+/* ---------- Pasos de reactivación ---------- */
+.pasos { margin: 0; padding-left: 1.25rem; color: var(--texto-suave); font-size: 0.9375rem; }
+.pasos li + li { margin-top: 0.375rem; }
+.pasos strong { color: var(--texto); font-weight: 600; }
+
+/* ---------- Resultado: marcador de precisión (elemento memorable) ---------- */
+.resultado-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.marcador {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--linea), var(--linea)) center / 1px 100% no-repeat,
+    linear-gradient(var(--linea), var(--linea)) center / 100% 1px no-repeat;
+}
+.anillo {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid var(--menta);
+  background: rgba(94, 234, 212, 0.12);
+  transition: width 240ms ease, height 240ms ease;
+}
+.anillo.aprox, .anillo.manual { border-color: var(--ambar); background: rgba(245, 184, 61, 0.12); }
+.anillo.manual { border-style: dashed; }
+.punto { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--texto); }
+
+.insignia {
+  display: inline-block;
+  margin: 0 0 0.625rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.insignia.alta  { color: var(--menta); }
+.insignia.aprox, .insignia.manual { color: var(--ambar); }
+
+.datos { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; font-size: 0.9375rem; }
+.datos dt { color: var(--texto-suave); }
+.datos dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.paquete { margin-top: 1rem; }
+.paquete summary { cursor: pointer; color: var(--texto-suave); }
+.paquete pre {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  background: var(--tinta);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+/* ---------- Sucursales ---------- */
+.lista { margin: 0; padding: 0; list-style: none; }
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+.lista li:last-child { border-bottom: 0; }
+.km { color: var(--menta); font-variant-numeric: tabular-nums; }
+
+/* ---------- Adaptación ---------- */
+@media (max-width: 400px) {
+  .fila { grid-template-columns: 1fr; }
+  .resultado-grid { grid-template-columns: 1fr; justify-items: center; }
+  .resultado-grid > div:last-child { justify-self: stretch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso { animation: none; }
+  .btn, .anillo { transition: none; }
+}
